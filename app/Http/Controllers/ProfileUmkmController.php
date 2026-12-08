@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\ProfileUmkm;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
@@ -29,7 +30,10 @@ class ProfileUmkmController extends Controller
 
     public function create(): View
     {
-        return view('profile-umkm.form', ['profile' => new ProfileUmkm]);
+        return view('profile-umkm.form', [
+            'profile' => new ProfileUmkm,
+            'sectors' => $this->existingSectors(),
+        ]);
     }
 
     public function store(Request $request): RedirectResponse
@@ -47,7 +51,10 @@ class ProfileUmkmController extends Controller
     {
         Gate::authorize('update', $profileUmkm);
 
-        return view('profile-umkm.form', ['profile' => $profileUmkm]);
+        return view('profile-umkm.form', [
+            'profile' => $profileUmkm,
+            'sectors' => $this->existingSectors(),
+        ]);
     }
 
     public function update(Request $request, ProfileUmkm $profileUmkm): RedirectResponse
@@ -79,5 +86,16 @@ class ProfileUmkmController extends Controller
             'no_hp' => ['required', 'string', 'max:30'],
             'jumlah_karyawan' => ['required', 'integer', 'min:0'],
         ]);
+    }
+
+    /**
+     * @return Collection<int, string>
+     */
+    private function existingSectors(): Collection
+    {
+        return ProfileUmkm::query()
+            ->distinct()
+            ->orderBy('sektor')
+            ->pluck('sektor');
     }
 }
